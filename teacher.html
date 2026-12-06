@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>灵境画布 · 教师编排端</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="index.html"><span class="mini">灵</span> 灵境画布</a>
+      <div class="divider"></div>
+      <span class="teacher-mode-pill">教师编排模式</span>
+      <select id="projectSwitcher" class="btn" style="max-width:200px"></select>
+      <div class="spacer"></div>
+      <button class="btn ghost" id="btnNewProject">新建项目</button>
+      <button class="btn ghost" id="btnLoadSample">重置样例</button>
+      <button class="btn ghost toggle-btn" id="btnFallback" title="学生连错时，自动用最接近的规则出结果">演示保底：开</button>
+      <button class="btn" id="btnImport">导入 JSON</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden />
+      <button class="btn" id="btnExport">导出 JSON</button>
+      <button class="btn" id="btnSave">保存</button>
+      <button class="btn primary" id="btnPreview">预览学生端</button>
+    </header>
+
+    <div class="workspace" id="workspace">
+      <nav class="tool-rail" aria-label="教师工具">
+        <button type="button" class="tool-btn labeled active" data-tool="select" title="选择 / 拖动（空格+拖拽平移画布）">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4l7.5 16 2-6.5L20 11.5 4 4z"/></svg><span class="tl">选择</span>
+        </button>
+        <button type="button" class="tool-btn labeled" data-tool="upload" title="上传图片/视频，作为输入素材放到画布">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg><span class="tl">放素材</span>
+        </button>
+        <button type="button" class="tool-btn labeled" data-tool="prompt" title="添加提示词节点">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14M12 6v12M9 18h6"/></svg><span class="tl">提示词</span>
+        </button>
+        <button type="button" class="tool-btn labeled" data-tool="result" title="添加生成/结果节点">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.2 5.6L20 9.3l-4.5 3.9 1.4 5.8L12 16l-4.9 3 1.4-5.8L4 9.3l5.8-.7L12 3z"/></svg><span class="tl">结果</span>
+        </button>
+        <button type="button" class="tool-btn labeled" data-tool="link" title="连线：从节点右侧圆点拖到结果节点">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 12c0-2.2 1.8-4 4-4h2"/><path d="M16 12c0 2.2-1.8 4-4 4h-2"/><circle cx="7" cy="12" r="2"/><circle cx="17" cy="12" r="2"/></svg><span class="tl">连线</span>
+        </button>
+        <button type="button" class="tool-btn labeled" data-tool="note" title="添加备注">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg><span class="tl">备注</span>
+        </button>
+        <div class="tool-rail-sep"></div>
+        <button type="button" class="tool-btn labeled" data-tool="assets" title="素材库">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg><span class="tl">素材库</span>
+        </button>
+        <button type="button" class="tool-btn labeled" data-tool="fit" title="显示全部">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="tl">全览</span>
+        </button>
+        <button type="button" class="tool-btn labeled" data-tool="help" title="显示操作说明">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg><span class="tl">帮助</span>
+        </button>
+      </nav>
+      <input type="file" id="uploadInput" accept="image/*,video/*" multiple hidden />
+      <input type="file" id="resultUpload" accept="image/*,video/*" multiple hidden />
+
+      <aside class="assets-drawer" id="assetsDrawer">
+        <div class="side-head">
+          <span>素材库</span>
+          <button type="button" class="icon-btn sm" id="btnCloseAssets" title="收起">✕</button>
+        </div>
+        <div style="padding:0 12px 8px"><button class="btn primary sm" id="btnDrawerUpload" style="width:100%">＋ 上传图片 / 视频</button></div>
+        <div class="side-body" id="assetList"></div>
+      </aside>
+
+      <main class="canvas-wrap">
+        <div id="canvasHost" style="width:100%;height:100%"></div>
+        <div class="teacher-help" id="teacherHelp">
+          <span class="step"><span class="num">1</span>放素材（图 / 视频 / 提示词）</span><span class="arrow">→</span>
+          <span class="step"><span class="num">2</span>从右侧圆点连线到「结果节点」</span><span class="arrow">→</span>
+          <span class="step"><span class="num">3</span>在结果节点上传结果并保存</span>
+          <button type="button" class="icon-btn sm" id="btnHideHelp" title="收起">✕</button>
+        </div>
+        <div class="zoom-control">
+          <button type="button" class="zoom-btn" id="btnZoomOut" title="缩小">−</button>
+          <span class="zoom-val" id="zoomLabel">100%</span>
+          <button type="button" class="zoom-btn" id="btnZoomIn" title="放大">+</button>
+        </div>
+      </main>
+
+      <aside class="side-right">
+        <div class="agent-panel">
+          <div class="agent-head">
+            <div class="agent-head-title"><span class="agent-dot" style="background:#a78bfa"></span><span>编排面板</span><span class="agent-brand">教师</span></div>
+            <span id="dirtyFlag" style="font-size:11px;color:var(--muted)"></span>
+          </div>
+          <div class="tpanel-tabs">
+            <button data-tab="props" class="active">属性</button>
+            <button data-tab="rules">规则总览</button>
+            <button data-tab="project">项目设置</button>
+          </div>
+          <div class="tpanel-body" id="panelBody"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="js/sample-project-data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/canvas.js"></script>
+  <script src="js/teacher.js"></script>
+</body>
+</html>
